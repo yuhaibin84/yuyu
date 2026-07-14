@@ -1,0 +1,277 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>中原油田网络安全隐患找茬实训营｜AI·数据·工控·终端</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei",sans-serif;}
+body{background:#0b1832;color:#fff;overflow-x:hidden;position:relative;}
+/* 全局流动科技背景动画 */
+body::before{
+    content:"";
+    position:fixed;
+    top:0;left:0;width:100%;height:100%;
+    background-image:url("https://cdn.pixabay.com/animation/2023/05/02/09/14/network-7966746_1280.gif");
+    background-size:cover;opacity:0.08;z-index:-1;
+    animation:bgFlow 20s linear infinite;
+}
+@keyframes bgFlow{
+    0%{background-position:0 0;}
+    100%{background-position:1000px 1000px;}
+}
+/* 页面切换淡入动画 */
+.page{width:100vw;min-height:100vh;padding:30px 16px;display:none;}
+.page.active{display:block;animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+/* 标题样式 */
+.main-title{font-size:24px;text-align:center;color:#4cd964;margin-bottom:10px;}
+.sub-desc{text-align:center;color:#b2c8ee;margin-bottom:24px;font-size:15px;}
+/* 场景画布（放入下载的场景图） */
+.scene-box{
+    position:relative;width:100%;height:360px;
+    background:#14284f;border-radius:12px;overflow:hidden;margin:20px 0;border:1px solid #254278;
+    /* 替换场景图只需要修改下面url地址 */
+    background-size:100% 100%;background-position:center;background-repeat:no-repeat;
+}
+/* 隐患点击热点 */
+.hotspot{position:absolute;width:60px;height:60px;cursor:pointer;border-radius:8px;}
+/* 隐患红色脉冲闪烁动画 */
+@keyframes warnFlash{
+    0%{box-shadow:0 0 0 0 rgba(220,53,69,0.7)}
+    50%{box-shadow:0 0 0 12px rgba(220,53,69,0)}
+    100%{box-shadow:0 0 0 0 rgba(220,53,69,0.7)}
+}
+.flash-active{animation:warnFlash 0.8s ease-out;}
+/* 空白区域点击灰色提示动画 */
+@keyframes safeHint{
+    0%{box-shadow:0 0 0 0 rgba(100,100,100,0.4)}
+    50%{box-shadow:0 0 0 8px rgba(100,100,100,0)}
+    100%{box-shadow:0 0 0 0 rgba(100,100,100,0.4)}
+}
+.safe-click{animation:safeHint 0.6s ease-out;}
+/* 弹窗淡入淡出 */
+.pop-mask{
+    display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.85);
+    z-index:999;align-items:center;justify-content:center;padding:20px;
+    animation:popShow 0.3s ease;
+}
+@keyframes popShow{from{opacity:0}to{opacity:1}}
+.pop-inner{
+    width:100%;max-width:540px;background:#102346;border-radius:14px;padding:22px;
+    border:1px solid #305899;
+}
+.pop-title{font-size:19px;color:#4cd964;margin-bottom:12px;}
+.pop-text{line-height:1.7;color:#e1ecff;margin-bottom:18px;font-size:15px;}
+/* 按钮通用 */
+.btn{width:100%;padding:13px;border:none;border-radius:10px;font-size:16px;cursor:pointer;transition:0.2s;}
+.btn:hover{opacity:0.9}
+.btn-green{background:#28a745;color:#fff;}
+.btn-blue{background:#005fc9;color:#fff;margin-top:10px;}
+.btn-row{display:flex;gap:10px;margin-top:30px;}
+.btn-row .btn{flex:1;}
+/* 得分文字 */
+.score-info{text-align:center;font-size:18px;margin:20px 0;color:#ffdf70;}
+.tag-card{background:rgba(255,255,255,0.06);border-radius:12px;padding:18px;margin-top:20px;}
+.tag-card span{
+    display:inline-block;background:rgba(76,217,100,0.18);padding:5px 10px;
+    border-radius:20px;margin:4px 3px;font-size:13px;
+}
+</style>
+</head>
+<body>
+<!-- 全局弹窗 -->
+<div class="pop-mask" id="popMask">
+    <div class="pop-inner">
+        <h3 class="pop-title" id="popTitle"></h3>
+        <div class="pop-text" id="popTxt"></div>
+        <button class="btn btn-blue" onclick="closePop()">我已了解</button>
+    </div>
+</div>
+
+<!-- Page1 首页 -->
+<div class="page active" id="p1">
+    <h1 class="main-title">中原油田网络安全隐患找茬实训营</h1>
+    <p class="sub-desc">点击画面中存在安全风险的区域，找出全部漏洞</p>
+    <div class="tag-card">
+        <span>AI安全</span><span>数据安全</span><span>工控安全</span><span>终端钓鱼</span>
+        <span>网络安全法</span><span>数据合规</span><span>信息泄露防护</span>
+    </div>
+    <div style="margin-top:40px;">
+        <button class="btn btn-green" onclick="switchPage(2)">开始找茬闯关</button>
+    </div>
+</div>
+
+<!-- Page2 AI安全场景：设计师工位 -->
+<div class="page" id="p2">
+    <h2 class="main-title">场景一：AI绘图办公工位</h2>
+    <p class="sub-desc">点击画面里存在AI安全风险的位置</p>
+    <!-- 替换AI工位场景图：修改background-image url -->
+    <div class="scene-box" id="sceneAi" style="background-image:url('ai-work-desk.png')">
+        <!-- 隐患热点坐标，下载图片后微调top/left对准风险物品 -->
+        <div class="hotspot" style="top:100px;left:250px;" onclick="checkPoint('ai1',this)"></div>
+        <div class="hotspot" style="top:140px;left:400px;" onclick="checkPoint('ai2',this)"></div>
+        <!-- 空白区域点击检测 -->
+        <div class="hotspot" style="top:0;left:0;width:100%;height:100%;pointer-events:none;" id="aiSafeArea"></div>
+    </div>
+    <div class="btn-row">
+        <button class="btn btn-blue" onclick="switchPage(1)">返回首页</button>
+        <button class="btn btn-green" onclick="switchPage(3)">下一场景：数据办公桌</button>
+    </div>
+</div>
+
+<!-- Page3 数据安全场景：内勤办公桌 -->
+<div class="page" id="p3">
+    <h2 class="main-title">场景二：内勤数据办公桌</h2>
+    <p class="sub-desc">找出泄露敏感数据的违规操作</p>
+    <!-- 替换数据办公桌场景图 -->
+    <div class="scene-box" id="sceneData" style="background-image:url('data-desk.png')">
+        <div class="hotspot" style="top:70px;left:180px;" onclick="checkPoint('data1',this)"></div>
+        <div class="hotspot" style="top:80px;left:280px;" onclick="checkPoint('data2',this)"></div>
+    </div>
+    <div class="btn-row">
+        <button class="btn btn-blue" onclick="switchPage(2)">上一场景</button>
+        <button class="btn btn-green" onclick="switchPage(4)">下一场景：工控机房</button>
+    </div>
+</div>
+
+<!-- Page4 工控安全场景：运维机房 -->
+<div class="page" id="p4">
+    <h2 class="main-title">场景三：工业控制机房</h2>
+    <p class="sub-desc">查找工控运维违规行为</p>
+    <!-- 替换工控机房场景图 -->
+    <div class="scene-box" id="sceneIot" style="background-image:url('control-room.png')">
+        <div class="hotspot" style="top:70px;left:410px;" onclick="checkPoint('iot1',this)"></div>
+        <div class="hotspot" style="top:110px;left:160px;" onclick="checkPoint('iot2',this)"></div>
+    </div>
+    <div class="btn-row">
+        <button class="btn btn-blue" onclick="switchPage(3)">上一场景</button>
+        <button class="btn btn-green" onclick="switchPage(5)">下一场景：终端办公电脑</button>
+    </div>
+</div>
+
+<!-- Page5 终端安全场景：员工电脑（钓鱼场景） -->
+<div class="page" id="p5">
+    <h2 class="main-title">场景四：员工办公终端</h2>
+    <p class="sub-desc">识别社工钓鱼、终端漏洞风险点</p>
+    <!-- 替换终端电脑场景图 -->
+    <div class="scene-box" id="scenePc" style="background-image:url('phishing-laptop.png')">
+        <div class="hotspot" style="top:160px;left:120px;" onclick="checkPoint('pc1',this)"></div>
+        <div class="hotspot" style="top:270px;left:160px;" onclick="checkPoint('pc2',this)"></div>
+    </div>
+    <div class="btn-row">
+        <button class="btn btn-blue" onclick="switchPage(4)">上一场景</button>
+        <button class="btn btn-green" onclick="switchPage(6)">查看闯关总结</button>
+    </div>
+</div>
+
+<!-- Page6 成绩总结页 -->
+<div class="page" id="p6">
+    <h2 class="main-title">全部场景排查完成</h2>
+    <p class="score-info">已找出隐患：<span id="scoreNum">0</span> / 8 处</p>
+    <div class="tag-card">
+        <h3 style="margin-bottom:10px">四大安全防护要点汇总</h3>
+        <span>AI素材不上传公共平台</span>
+        <span>敏感信息禁止私发微信</span>
+        <span>工控内外网物理隔离</span>
+        <span>陌生邮件链接不点开</span>
+        <span>数据分级分类管理</span>
+        <span>防范AI换脸电信诈骗</span>
+        <span>终端定期更新补丁</span>
+        <span>遵守网络安全法律法规</span>
+    </div>
+    <div style="margin-top:30px;">
+        <button class="btn btn-blue" onclick="resetGame()">重新闯关找茬</button>
+        <button class="btn btn-green" style="margin-top:12px" onclick="switchPage(1)">返回首页</button>
+    </div>
+</div>
+
+<script>
+// 计分、已点击缓存
+let score = 0;
+let clickedList = new Set();
+
+// 所有隐患点对应文案库
+const riskLib = {
+    ai1:{
+        title:"AI风险：上传企业涉密图纸至公共AI工具",
+        text:"禁止将单位涉密资料、内部业务素材上传至外网AI绘图/生成工具，会造成核心数据外泄，违反数据安全管控要求。"
+    },
+    ai2:{
+        title:"AI诈骗风险：轻信AI换脸视频转账",
+        text:"当前AI换脸、AI语音诈骗高发，涉及资金往来必须电话、视频多重核验身份，不可仅凭视频直接转账。"
+    },
+    data1:{
+        title:"数据合规风险：明文存放客户身份证、手机号",
+        text:"根据《数据安全法》，个人敏感信息必须脱敏存储，桌面明文打印存放极易造成信息泄露。"
+    },
+    data2:{
+        title:"违规传输：微信私发客户信息表格",
+        text:"业务敏感数据严禁通过私人微信、QQ传输，应走单位内部加密审批渠道。"
+    },
+    iot1:{
+        title:"工控高危风险：工控主机连接公共WiFi",
+        text:"工业控制系统必须与互联网物理隔离，接入外网易遭受勒索病毒、恶意攻击，造成生产线瘫痪。"
+    },
+    iot2:{
+        title:"运维违规：多人共用工控管理员账号",
+        text:"工控账号一人一号，禁止共享，出现安全事件无法追溯责任，不符合工控安全实施指南。"
+    },
+    pc1:{
+        title:"钓鱼风险：点开陌生邮件内置链接",
+        text:"不明发件人邮件内链接、附件多为木马病毒，点击会窃取办公账号、内部文件。"
+    },
+    pc2:{
+        title:"终端漏洞：接入外来无杀毒U盘",
+        text:"外来U盘必须先查杀病毒才可使用，随意插入终端极易传播恶意程序。"
+    }
+};
+
+// 切换页面
+function switchPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('p'+id).classList.add('active');
+}
+
+// 点击隐患点判断（传入dom元素做动画）
+function checkPoint(key,dom){
+    // 重复点击不加分
+    if(clickedList.has(key)){
+        dom.classList.add("safe-click");
+        setTimeout(()=>dom.classList.remove("safe-click"),600);
+        showPop("提示","该隐患点你已经排查过啦，可以查看其他区域！");
+        return;
+    }
+    // 加分、标记已点击 + 红色脉冲动画
+    clickedList.add(key);
+    score += 1;
+    document.getElementById('scoreNum').innerText = score;
+    dom.classList.add("flash-active");
+    setTimeout(()=>dom.classList.remove("flash-active"),800);
+    // 弹出科普弹窗
+    const info = riskLib[key];
+    showPop(info.title, info.text);
+}
+
+// 打开弹窗
+function showPop(title, text){
+    document.getElementById('popTitle').innerText = title;
+    document.getElementById('popTxt').innerText = text;
+    document.getElementById('popMask').style.display = 'flex';
+}
+
+// 关闭弹窗
+function closePop(){
+    document.getElementById('popMask').style.display = 'none';
+}
+
+// 重置闯关
+function resetGame(){
+    score = 0;
+    clickedList.clear();
+    document.getElementById('scoreNum').innerText = 0;
+    switchPage(1);
+}
+</script>
+</body>
+</html>
